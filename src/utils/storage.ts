@@ -1,0 +1,5 @@
+import {AppData,DEFAULT_DATA} from '@/types';
+const KEY='reset-app-v1';
+export function loadData():AppData|null{try{const raw=localStorage.getItem(KEY);if(!raw)return null;const x=JSON.parse(raw);if(!x||typeof x!=='object'||typeof x.habit!=='string')return null;const date=new Date(x.startDate);return {...DEFAULT_DATA,...x,habit:x.habit.slice(0,60),startDate:Number.isFinite(date.getTime())?date.toISOString():new Date().toISOString(),dailyCost:Number.isFinite(Number(x.dailyCost))&&x.dailyCost!==null&&Number(x.dailyCost)>=0?Number(x.dailyCost):null,currency:typeof x.currency==='string'?x.currency.slice(0,12):'USD',reasons:typeof x.reasons==='string'?x.reasons:'',checkins:Array.isArray(x.checkins)?x.checkins.filter((v:any)=>v&&typeof v.id==='string'&&Number(v.severity)>=1&&Number(v.severity)<=5):[],relapses:Array.isArray(x.relapses)?x.relapses.filter((v:any)=>v&&typeof v.id==='string'):[]}}catch{return null}}
+export function saveData(data:AppData){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch{return false}}
+export function clearData(){try{localStorage.removeItem(KEY);return true}catch{return false}}
